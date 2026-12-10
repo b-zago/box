@@ -21,6 +21,8 @@ service:
     argocd.argoproj.io/sync-wave: "1"
 
 httpRoute:
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
   parentRefs:
     - prod-gateway
 
