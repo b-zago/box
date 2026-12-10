@@ -1,0 +1,62 @@
+image:
+  repository: ghcr.io/b-zago/lovey-dovey/lovey-dovey
+
+# SQLite + in-process scheduler: exactly ONE pod, ever. Recreate stops the old pod before the
+# new one starts (no overlap = no double reminders, one writer). Never enable the HPA.
+replicaCount: 1
+strategy:
+  type: Recreate
+
+service:
+  targetPort: 8000
+
+httpRoute:
+  enabled: true
+  paths:
+    - path: /
+
+# The app has a single health route (DB check included).
+healthChecks:
+  startupProbe:
+    path: /api/health
+  livenessProbe:
+    path: /api/health
+  readinessProbe:
+    path: /api/health
+
+volumes:
+  - name: data
+    persistentVolumeClaim:
+      claimName: lovey-dovey-data
+  - name: tmp
+    emptyDir: {}
+volumeMounts:
+  - name: data
+    mountPath: /data
+  - name: tmp
+    mountPath: /tmp
+
+# Hardened: the image's own non-root user (10001), read-only root filesystem, no privilege
+# escalation, no Linux capabilities, default seccomp profile.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+# Off the control plane: the volume binds to the node of the first pod and stays there.
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node-role.kubernetes.io/control-plane
+              operator: DoesNotExist

@@ -1,0 +1,54 @@
+# The first tag is set by hand (CI skips the bump until this directory exists).
+image:
+  tag: 1.0.0
+
+httpRoute:
+  hostnames:
+    - lovey-dovey.zagoapps.com
+
+# Secrets come from SSM /clusters/prod/lovey-dovey/app (JSON, SecureString). This repo is
+# public: never put secret or personal values in this file.
+externalSecrets:
+  lovey-dovey:
+    refreshInterval: 0s
+    secretStoreRef:
+      name: aws-ssm
+      kind: ClusterSecretStore
+    dataFrom:
+      - extract:
+          key: /clusters/prod/lovey-dovey/app
+
+envVars:
+  - name: APP_ENV
+    value: production
+  - name: PUBLIC_BASE_URL
+    value: https://lovey-dovey.zagoapps.com
+  - name: COOKIE_SECURE
+    value: "true"
+  - name: AI_PROVIDER
+    value: anthropic
+  # Only Traefik (k3s pod network) may set X-Forwarded-For. Never "*".
+  - name: FORWARDED_ALLOW_IPS
+    value: 10.42.0.0/16
+  - name: SECRET_KEY
+    valueFrom:
+      secretKeyRef: {name: lovey-dovey, key: SECRET_KEY}
+  - name: ANTHROPIC_API_KEY
+    valueFrom:
+      secretKeyRef: {name: lovey-dovey, key: ANTHROPIC_API_KEY}
+  - name: SCRAPER_USER_AGENT
+    valueFrom:
+      secretKeyRef: {name: lovey-dovey, key: SCRAPER_USER_AGENT}
+  - name: DISCORD_WEBHOOK_URL
+    valueFrom:
+      secretKeyRef: {name: lovey-dovey, key: DISCORD_WEBHOOK_URL, optional: true}
+  - name: DISCORD_ADMIN_WEBHOOK_URL
+    valueFrom:
+      secretKeyRef: {name: lovey-dovey, key: DISCORD_ADMIN_WEBHOOK_URL, optional: true}
+  # Cloudflare Access (docs/setup.md): add both keys to SSM only after the Access app exists.
+  - name: CF_ACCESS_TEAM_DOMAIN
+    valueFrom:
+      secretKeyRef: {name: lovey-dovey, key: CF_ACCESS_TEAM_DOMAIN, optional: true}
+  - name: CF_ACCESS_AUD
+    valueFrom:
+      secretKeyRef: {name: lovey-dovey, key: CF_ACCESS_AUD, optional: true}

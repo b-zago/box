@@ -1,0 +1,16 @@
+# Disk for lovey-dovey's SQLite database (/data). Lives in the config app, not the chart, so
+# deleting or renaming the workload can never take the data with it. Prune/Delete are off:
+# Argo will not remove this claim even if this file is deleted. k3s local-path: the pod is
+# pinned to the node that holds the volume (fine for one replica).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lovey-dovey-data
+  namespace: prod
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
