@@ -1,6 +1,6 @@
 # The first tag is set by hand (CI skips the bump until this directory exists).
 image:
-  tag: 1.0.1
+  tag: 1.1.0
 httpRoute:
   hostnames:
     - lovey-dovey.zagoapps.com
