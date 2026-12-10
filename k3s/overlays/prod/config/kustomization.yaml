@@ -10,6 +10,7 @@ resources:
   - pgsql-backup.yaml
   - workload-db-secrets.yaml
   - workload-metrics.yaml
+  - lovey-dovey-data.yaml
 
 patches:
   - path: argocd-install-app.yaml
